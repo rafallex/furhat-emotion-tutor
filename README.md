@@ -18,7 +18,9 @@ The two halves are deliberately decoupled over HTTP, so the vision service can r
 
 I trained a Vision Transformer (`vit_base_patch16_224` from `timm`, ImageNet pre-trained) on RAF-DB, restricted to four classes that were reliable enough to act on: angry, happy, neutral, sad. RAF-DB's other labels (surprise, disgust, fear) were noisier and dropped.
 
-Training was done in two phases: first a linear-probing warmup where everything but the classification head is frozen, then full fine-tuning of the backbone. Inputs are 224×224, normalised to [-1, 1]. Augmentation during training is horizontal flips, colour jitter, small affine and perspective jitter, and random erasing; validation and test use only resize plus normalise. The split is stratified 80/20 with a fixed seed.
+Training runs in two phases. First a linear-probing warmup (5 epochs) where the whole backbone is frozen and only the classification head learns, then full fine-tuning of the backbone (10 epochs) at a much lower learning rate. Inputs are 224×224, normalised to [-1, 1]. The optimiser is AdamW with weight decay 0.05, a cosine learning-rate schedule, label smoothing 0.1, and stochastic depth (`drop_path_rate=0.1`). Augmentation during training is horizontal flips, colour jitter, small affine and perspective jitter, and random erasing; validation and test use only resize plus normalise. The split is stratified 80/20 with a fixed seed.
+
+The two-phase schedule is what made the model usable. An earlier single-phase run that unfroze the whole backbone from epoch one for 5 epochs topped out at **0.76** test accuracy (that run's report and script are kept in `output/old/`). Warming up the head first, then fine-tuning, took the same architecture on the same data to **0.96**.
 
 On the RAF-DB test set (2154 images, four classes):
 
@@ -30,7 +32,15 @@ On the RAF-DB test set (2154 images, four classes):
 | sad      | 0.91      | 0.83   | 0.87 | 162     |
 | **accuracy** |       |        | **0.96** | 2154 |
 
-Full report and the confusion matrix are in `output/`. Sad is the weakest class, which matches the usual RAF-DB difficulty and its small support.
+Sad is the weakest class, which matches the usual RAF-DB difficulty and its small support — its 28 errors are split fairly evenly across happy, neutral, and angry.
+
+![Confusion matrix on the RAF-DB test set](output/confusion_matrix.png)
+
+The training curves show the two phases clearly. Validation accuracy plateaus around 0.80 while only the head is training, then climbs to ~0.94 once the backbone is unfrozen at the dotted line:
+
+![Train/validation loss and accuracy across both phases](output/loss_over_epochs.png)
+
+The full classification report is in `output/classification_report.txt`.
 
 ## How the mood reaches the conversation
 
@@ -50,10 +60,11 @@ Gesture selection runs in its own isolated Gemini chat so conversation context d
 ├── visionSystem/
 │   └── emotion_api.py          # FastAPI /mood service (model loaded here)
 └── output/
-    ├── facial-emotion-recognition-raf-db.ipynb  # training notebook
+    ├── facial-emotion-recognition-raf-db.ipynb  # training notebook (two-phase)
     ├── classification_report.txt
     ├── confusion_matrix.png
-    └── loss_over_epochs.png
+    ├── loss_over_epochs.png
+    └── old/                       # earlier single-phase run (0.76) for comparison
 ```
 
 The trained weights and the `.env` file are git-ignored. The notebook saves `vit_rafdb_4class.pth`; drop it into `visionSystem/` before running the vision service.
