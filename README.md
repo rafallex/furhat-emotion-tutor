@@ -55,8 +55,6 @@ Gesture selection runs in its own isolated Gemini chat so conversation context d
 ├── mainInterview.py            # dialogue loop: Furhat + Gemini + mood polling
 ├── try_gestures.py             # tiny script to list/test Furhat gestures
 ├── requirements.txt
-├── skill/
-│   └── furhat-remote-api.skill # Furhat Remote API skill to import into the SDK
 ├── visionSystem/
 │   └── emotion_api.py          # FastAPI /mood service (model loaded here)
 └── output/
@@ -73,7 +71,7 @@ The trained weights and the `.env` file are git-ignored. The notebook saves `vit
 
 You need the Furhat SDK (a virtual robot is fine), a webcam, and a Google Gemini API key.
 
-1. Import `skill/furhat-remote-api.skill` into the Furhat SDK and start a robot with the Remote API skill enabled.
+1. Import the **Furhat Remote API** skill (bundled with the Furhat SDK) and start a robot with the Remote API skill enabled.
 2. Set up Python:
    ```bash
    python -m venv venv && source venv/bin/activate   # Windows: venv\Scripts\activate

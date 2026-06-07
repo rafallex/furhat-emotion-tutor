@@ -4,3 +4,8 @@ __pycache__/
 venv/
 
 skill/furhat-remote-api/
+# Furhat Remote API skill ships with the Furhat SDK; don't commit the binary
+skill/*.skill
+.idea/
+.vscode/
+.DS_Store

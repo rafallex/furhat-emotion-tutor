@@ -183,3 +183,8 @@ async def get_current_mood():
          raise HTTPException(status_code=503, detail=state["message"])
 
     return EmotionResponse(**state)
+
+
+if __name__ == "__main__":
+    # Serve the /mood API; the webcam thread starts on FastAPI startup.
+    uvicorn.run(app, host="127.0.0.1", port=8000)
