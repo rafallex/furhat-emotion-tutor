@@ -65,7 +65,7 @@ Gesture selection runs in its own isolated Gemini chat so conversation context d
     └── old/                       # earlier single-phase run (0.76) for comparison
 ```
 
-The trained weights and the `.env` file are git-ignored. The notebook saves `vit_rafdb_4class.pth`; drop it into `visionSystem/` before running the vision service.
+The trained weights and the `.env` file are git-ignored. The notebook saves `vit_rafdb_4class.pth`; drop it into `visionSystem/` before running the vision service. To retrain, run the notebook on Kaggle with the RAF-DB dataset attached at `/kaggle/input/raf-db-dataset` (or change `DATASET_DIR` in the first cell); it expects `train_labels.csv`, `test_labels.csv` and the images under `DATASET/train` and `DATASET/test`.
 
 ## Running it
 
@@ -95,4 +95,4 @@ The main settings live at the top of `mainInterview.py`: `FURHAT_IP`, `QUESTIONS
 
 ## Notes
 
-This is a fork of the group repository. The README and the description below cover the project as a whole, with the emotion model and vision service being the parts I worked on directly.
+This is a fork of the group repository. This README covers the project as a whole, with the emotion model and vision service being the parts I worked on directly.
